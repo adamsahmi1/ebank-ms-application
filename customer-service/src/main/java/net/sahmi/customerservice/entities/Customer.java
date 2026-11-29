@@ -1,4 +1,4 @@
-package net.sahmi.ebankmsapplication.entities;
+package net.sahmi.customerservice.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

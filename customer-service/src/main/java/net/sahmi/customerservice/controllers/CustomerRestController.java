@@ -1,10 +1,11 @@
-package net.sahmi.ebankmsapplication.controllers;
+package net.sahmi.customerservice.controllers;
 
-import net.sahmi.ebankmsapplication.entities.Customer;
-import net.sahmi.ebankmsapplication.service.CustomerService;
-import org.springframework.web.*;
+import net.sahmi.customerservice.entities.Customer;
+import net.sahmi.customerservice.service.CustomerService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -20,11 +21,11 @@ public class CustomerRestController {
         return customerService.getAllCustomers();
     }
     @GetMapping("/customers/{id}")
-    public Customer findCustomerById(Long id){
+    public Customer findCustomerById(@PathVariable Long id){
         return  customerService.findCustomerById(id);
     }
     @PostMapping("/customers")
-    public Customer saveCustomer(Customer customer){
+    public Customer saveCustomer(@RequestBody Customer customer){
         return customerService.saveCustomer(customer);
     }
 }

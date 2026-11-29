@@ -1,7 +1,7 @@
-package net.sahmi.ebankmsapplication.service;
+package net.sahmi.customerservice.service;
 
-import net.sahmi.ebankmsapplication.entities.Customer;
-import net.sahmi.ebankmsapplication.repository.CustomerRepository;
+import net.sahmi.customerservice.entities.Customer;
+import net.sahmi.customerservice.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
