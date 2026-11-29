@@ -19,4 +19,7 @@ public class CustomerService {
     public Customer findCustomerById(Long id){
         return customerRepository.findById(id).orElseThrow(()->new RuntimeException("Customer Not found"));
     }
+    public Customer saveCustomer(Customer customer){
+        return customerRepository.save(customer);
+    }
 }
