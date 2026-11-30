@@ -14,5 +14,6 @@ public interface CustomerRestClient {
 
     // l'id vient d'abord (paramètre de la méthode), puis l'exception : l'ordre est obligatoire
     default Customer getDefaultCustomer(Long id, Exception e) {
-        return new Customer(id, "Not available", "Not available");    }
+        return Customer.builder().id(id).name("Not Available").email("Not Available").build();
+    }
 }
