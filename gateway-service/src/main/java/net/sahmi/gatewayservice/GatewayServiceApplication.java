@@ -14,8 +14,7 @@ public class GatewayServiceApplication {
         SpringApplication.run(GatewayServiceApplication.class, args);
     }
     @Bean
-    DiscoveryClientRouteDefinitionLocator dynamicRoutes(React
-                                                                iveDiscoveryClient rdc,
+    DiscoveryClientRouteDefinitionLocator dynamicRoutes(ReactiveDiscoveryClient rdc,
                                                         DiscoveryLocatorProperties dp) {
         return new DiscoveryClientRouteDefinitionLocator(rdc, dp);
     }
