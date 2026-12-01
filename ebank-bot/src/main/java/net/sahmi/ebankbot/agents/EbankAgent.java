@@ -6,6 +6,7 @@ import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
+import org.springframework.ai.chat.prompt.Prompt;
 
 @SuppressWarnings("removal")
 @Service
@@ -25,8 +26,8 @@ public class EbankAgent {
                 .defaultToolCallbacks(toolCallbackProvider)
                 .build();
     }
-    public String chat(String query) {
-        return chatClient.prompt(query)
+    public String chat(Prompt prompt) {
+        return chatClient.prompt(prompt)
                 .advisors(a -> a.param(MemoryAdvisor.CONVERSATION_ID, "default"))
                 .call()
                 .content();
