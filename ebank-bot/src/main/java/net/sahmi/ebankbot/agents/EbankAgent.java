@@ -4,6 +4,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
 
 @SuppressWarnings("removal")
@@ -11,9 +12,10 @@ import org.springframework.stereotype.Service;
 public class EbankAgent {
     private final ChatClient chatClient;
 
-    public EbankAgent(ChatClient.Builder builder, ChatMemory chatMemory) {
+    public EbankAgent(ChatClient.Builder builder, ChatMemory chatMemory, ToolCallbackProvider toolCallbackProvider) {
         this.chatClient = builder
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultToolCallbacks(toolCallbackProvider)
                 .build();
     }
 
