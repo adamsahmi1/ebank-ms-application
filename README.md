@@ -1,63 +1,105 @@
-# eBank : application bancaire en microservices avec chatbot IA
+# eBank
 
-Application de gestion de clients et de comptes bancaires en architecture microservices, avec un chatbot relié aux services métier par MCP et une interface Angular.
+**Application bancaire en microservices, avec un chatbot IA et une interface Angular.**
+
+![Java 25](https://img.shields.io/badge/Java-25-007396)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
+![Spring AI 2.1](https://img.shields.io/badge/Spring%20AI-2.1-6DB33F)
+![Angular 21](https://img.shields.io/badge/Angular-21-DD0031)
+
+eBank permet de gérer des clients et leurs comptes bancaires. On peut consulter les données dans l'interface web, ou poser une question en français au chatbot, qui va chercher la réponse dans les microservices.
 
 Projet réalisé en suivant le cours du Professeur Mohamed Youssfi.
+
+**Sommaire :** [Architecture](#architecture) · [Fonctionnalités](#fonctionnalités) · [Installation](#installation) · [API](#api) · [Limites](#limites)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Web[Angular :4200] --> GW[gateway-service :9999]
+    Web[Angular] --> GW[Gateway]
+    GW --> CS[customer-service]
+    GW --> ES[ebank-service]
+    GW --> BOT[ebank-bot]
     TG[Telegram] --> BOT
     DC[Discord] --> BOT
-    GW --> CS[customer-service :8056]
-    GW --> ES[ebank-service :8057]
-    GW --> BOT[ebank-bot :8058]
     ES -- OpenFeign --> CS
     BOT -- MCP --> CS
     BOT -- MCP --> ES
-    BOT --> LLM[OpenAI gpt-4o]
+    BOT --> LLM[OpenAI]
 ```
 
-Les services s'enregistrent dans `discovery-service` (Eureka), et la gateway les retrouve par leur nom.
-
-| Module | Port | Rôle |
-|---|---|---|
-| `discovery-service` | 8761 | Annuaire Eureka |
-| `gateway-service` | 9999 | Point d'entrée unique, routage dynamique et CORS |
-| `customer-service` | 8056 | Gestion des clients, serveur MCP |
-| `ebank-service` | 8057 | Gestion des comptes, serveur MCP |
-| `ebank-bot` | 8058 | Chatbot Spring AI, client MCP, bots Telegram et Discord |
-| `angular-front` | 4200 | Interface web |
-
-## Technologies
-
-- **Backend :** Java 25, Spring Boot 4.2, Spring Cloud (Gateway, Eureka, OpenFeign), Resilience4j, Spring Data JPA, H2
-- **IA :** Spring AI 2.1, MCP, OpenAI
-- **Frontend :** Angular 21, Bootstrap 5, ngx-markdown
+| Module | Port | Rôle | Technologies |
+|---|---|---|---|
+| `discovery-service` | 8761 | Annuaire des services | Eureka |
+| `gateway-service` | 9999 | Point d'entrée unique | Spring Cloud Gateway |
+| `customer-service` | 8056 | Gestion des clients | Spring Data JPA, H2, serveur MCP |
+| `ebank-service` | 8057 | Gestion des comptes | Spring Data JPA, H2, OpenFeign, Resilience4j, serveur MCP |
+| `ebank-bot` | 8058 | Chatbot | Spring AI, client MCP, Telegram, Discord |
+| `angular-front` | 4200 | Interface web | Angular, Bootstrap, ngx-markdown |
 
 ## Fonctionnalités
 
-- Consultation et ajout de clients et de comptes par API REST
-- Tolérance aux pannes : si `customer-service` ne répond pas, `ebank-service` utilise un client par défaut
-- Chatbot qui interroge les clients et les comptes avec les outils MCP
-- Mémoire de la conversation et prompt système limité aux sujets de la banque
-- Réponses du chatbot en streaming et en Markdown dans Angular
-- Accès au chatbot depuis le web, Telegram et Discord
-- Spinner global géré par un intercepteur HTTP
+<table>
+  <tr>
+    <td width="55%"><img src="docs/screenshots/angular-accounts.jpg" alt="Liste des comptes dans Angular"></td>
+    <td width="45%">
+      <h3>Consultation des comptes</h3>
+      <p>La page <code>/accounts</code> affiche tous les comptes avec leur solde, leur type et leur client.</p>
+      <ul>
+        <li>Les données passent par la gateway.</li>
+        <li>Un spinner s'affiche pendant le chargement.</li>
+        <li>Un message apparaît si la requête échoue.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/angular-bot.jpg" alt="Page du chatbot dans Angular"></td>
+    <td>
+      <h3>Chatbot bancaire</h3>
+      <p>La page <code>/bot</code> permet de poser une question comme « Quels sont les comptes du client 2 ? ».</p>
+      <ul>
+        <li>Le chatbot interroge les services avec les outils MCP.</li>
+        <li>La réponse s'affiche au fur et à mesure, en Markdown.</li>
+        <li>Il garde le fil de la conversation et refuse les questions hors sujet.</li>
+        <li>Il répond aussi sur Telegram et Discord.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/eureka.jpg" alt="Services enregistrés dans Eureka"></td>
+    <td>
+      <h3>Découverte des services</h3>
+      <p>Chaque microservice s'enregistre dans Eureka au démarrage. Les autres le retrouvent par son nom, sans connaître son adresse.</p>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/gateway-customers.jpg" alt="Clients renvoyés par la gateway"></td>
+    <td>
+      <h3>Point d'entrée unique</h3>
+      <p>La gateway crée ses routes à partir d'Eureka. Ici, <code>/CUSTOMER-SERVICE/customers</code> renvoie la liste des clients. Elle autorise aussi les appels du front (CORS).</p>
+    </td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/swagger-ebank-service.jpg" alt="Documentation Swagger d'ebank-service"></td>
+    <td>
+      <h3>API documentée et tolérante aux pannes</h3>
+      <p>Swagger décrit l'API de chaque service métier. Si <code>customer-service</code> est en panne, <code>ebank-service</code> continue de répondre avec un client par défaut grâce à Resilience4j.</p>
+    </td>
+  </tr>
+</table>
 
-## Lancer le projet
+## Installation
 
 ### Prérequis
 
 - JDK 25
-- Node.js 22 et npm
-- Une clé OpenAI avec des crédits, un token de bot Discord et un token de bot Telegram
+- Node.js 22
+- Une clé API OpenAI, un token de bot Discord et un token de bot Telegram
 
-### 1. Variables d'environnement
+### 1. Configurer les clés
 
-`ebank-bot` a besoin de ces trois variables. Elles ne doivent jamais être écrites dans le code ni commitées.
+`ebank-bot` lit ses clés dans des variables d'environnement. Dans IntelliJ, elles se définissent dans **Run > Edit Configurations > Environment variables**.
 
 | Variable | Contenu |
 |---|---|
@@ -65,21 +107,21 @@ Les services s'enregistrent dans `discovery-service` (Eureka), et la gateway les
 | `DISCORD_TOKEN` | Token du bot Discord |
 | `TELEGRAM_TOKEN` | Token du bot Telegram |
 
-Dans IntelliJ : **Run > Edit Configurations > Environment variables**.
+> Ne jamais écrire ces valeurs dans le code ni les commiter.
 
-### 2. Backend
+### 2. Démarrer le backend
 
-Démarrer les services dans cet ordre, depuis IntelliJ ou avec `./mvnw spring-boot:run` dans le dossier de chaque module :
+Lancer `./mvnw spring-boot:run` dans chaque dossier, ou démarrer les applications depuis IntelliJ, dans cet ordre :
 
 1. `discovery-service`
 2. `customer-service`
 3. `ebank-service`
 4. `gateway-service`
-5. `ebank-bot`, une fois `customer-service` et `ebank-service` démarrés, car il s'y connecte au lancement
+5. `ebank-bot`
 
-La gateway peut mettre environ 30 secondes à trouver un service qui vient de démarrer.
+`ebank-bot` se connecte aux deux services métier au lancement : ils doivent déjà tourner. La gateway peut mettre environ 30 secondes à détecter un nouveau service.
 
-### 3. Frontend
+### 3. Démarrer le frontend
 
 ```bash
 cd angular-front
@@ -87,53 +129,28 @@ npm install
 npm start
 ```
 
-Si `npm install` échoue avec `Cannot read properties of null (reading 'edgesOut')`, utiliser `npx npm@11 install`.
+L'application s'ouvre sur http://localhost:4200.
 
-L'application est disponible sur http://localhost:4200.
+Si `npm install` échoue avec l'erreur `reading 'edgesOut'`, utiliser `npx npm@11 install`.
 
-## Adresses utiles
+## API
 
-| Adresse | Contenu |
-|---|---|
-| http://localhost:4200/accounts | Liste des comptes |
-| http://localhost:4200/bot | Chatbot |
-| http://localhost:8761 | Tableau de bord Eureka |
-| http://localhost:9999/CUSTOMER-SERVICE/customers | Clients, par la gateway |
-| http://localhost:9999/EBANK-SERVICE/accounts | Comptes, par la gateway |
-| http://localhost:9999/EBANK-BOT/chat?query=Liste%20les%20clients | Réponse complète du chatbot |
-| http://localhost:9999/EBANK-BOT/chatStream?query=Liste%20les%20clients | Réponse du chatbot en streaming |
-| http://localhost:8057/swagger-ui/index.html | Documentation de l'API des comptes |
+Toutes les adresses passent par la gateway : `http://localhost:9999`.
 
-## Outils MCP
+| Méthode | Chemin | Description |
+|---|---|---|
+| `GET` | `/CUSTOMER-SERVICE/customers` | Liste des clients |
+| `GET` | `/CUSTOMER-SERVICE/customers/{id}` | Un client |
+| `POST` | `/CUSTOMER-SERVICE/customers` | Ajouter un client |
+| `GET` | `/EBANK-SERVICE/accounts` | Liste des comptes |
+| `GET` | `/EBANK-SERVICE/accounts/{id}` | Un compte |
+| `POST` | `/EBANK-SERVICE/accounts` | Ajouter un compte |
+| `GET` | `/EBANK-BOT/chat?query=...` | Réponse complète du chatbot |
+| `GET` | `/EBANK-BOT/chatStream?query=...` | Réponse du chatbot en streaming |
 
-| Service | Outils |
-|---|---|
-| `customer-service` | Lister les clients, chercher un client par identifiant, ajouter un client |
-| `ebank-service` | `getAllBankAccounts`, `getBankAccountById`, `save` |
+Documentation Swagger : [clients](http://localhost:8056/swagger-ui/index.html) et [comptes](http://localhost:8057/swagger-ui/index.html).
 
-## Captures d'écran
-
-### Liste des comptes dans Angular
-
-![Liste des comptes](docs/screenshots/angular-accounts.jpg)
-
-### Page du chatbot
-
-![Page du chatbot](docs/screenshots/angular-bot.jpg)
-
-### Services enregistrés dans Eureka
-
-![Tableau de bord Eureka](docs/screenshots/eureka.jpg)
-
-### Clients par la gateway
-
-![Clients par la gateway](docs/screenshots/gateway-customers.jpg)
-
-### Documentation Swagger d'ebank-service
-
-![Swagger](docs/screenshots/swagger-ebank-service.jpg)
-
-## Limites connues
+## Limites
 
 - Les bases H2 sont en mémoire : les données sont recréées à chaque démarrage.
 - La mémoire du chatbot est commune à tous les utilisateurs et disparaît au redémarrage.
