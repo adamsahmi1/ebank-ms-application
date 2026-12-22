@@ -2,7 +2,7 @@
   <div class="card">
     <div class="card-body">
       <input type="text" [(ngModel)]="query" class="form-control" style="display: inline; width: 80%">
-      <button (click)="askAgent()" class="btn btn-primary" style="display: inline; margin: 5px">
+      <button (click)="askAgentStream()" class="btn btn-primary" style="display: inline; margin: 5px">
         <i class="bi bi-search"></i>
       </button>
       @if (loadingService.isLoading()) {
@@ -13,7 +13,9 @@
     </div>
     <div class="card-body">
       @if (response$ | async; as resp) {
-        <markdown [data]="resp"></markdown>
+        @if (resp.type === 'RESPONSE') {
+          <markdown [data]="resp.content"></markdown>
+        }
       }
     </div>
   </div>
