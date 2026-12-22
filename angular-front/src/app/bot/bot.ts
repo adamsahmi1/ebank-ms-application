@@ -2,12 +2,13 @@ import { Component, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MarkdownComponent } from 'ngx-markdown';
 import { Observable } from 'rxjs';
 import { LoadingService } from '../services/loading-service';
 
 @Component({
   selector: 'app-bot',
-  imports: [FormsModule, AsyncPipe],
+  imports: [FormsModule, AsyncPipe, MarkdownComponent],
   templateUrl: './bot.html',
   styleUrl: './bot.css',
 })

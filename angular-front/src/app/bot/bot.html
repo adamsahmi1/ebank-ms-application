@@ -13,7 +13,7 @@
     </div>
     <div class="card-body">
       @if (response$ | async; as resp) {
-        {{ resp }}
+        <markdown [data]="resp"></markdown>
       }
     </div>
   </div>
