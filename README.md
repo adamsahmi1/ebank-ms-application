@@ -54,10 +54,10 @@ flowchart LR
     </td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/angular-bot.jpg" alt="Page du chatbot dans Angular"></td>
+    <td><img src="docs/screenshots/angular-bot.jpg" alt="Réponse du chatbot aux comptes du client 2"></td>
     <td>
       <h3>Chatbot bancaire</h3>
-      <p>La page <code>/bot</code> permet de poser une question comme « Quels sont les comptes du client 2 ? ».</p>
+      <p>Sur la page <code>/bot</code>, on demande ici « Quels sont les comptes du client 2 ? » et le chatbot répond avec les vraies données de la banque.</p>
       <ul>
         <li>Le chatbot interroge les services avec les outils MCP.</li>
         <li>La réponse s'affiche au fur et à mesure, en Markdown.</li>
@@ -108,6 +108,23 @@ flowchart LR
 | `TELEGRAM_TOKEN` | Token du bot Telegram |
 
 > Ne jamais écrire ces valeurs dans le code ni les commiter.
+
+#### Utiliser Groq à la place d'OpenAI (facultatif)
+
+Le projet utilise OpenAI (`gpt-4o`) par défaut. Sans crédits OpenAI, on peut utiliser Groq, qui propose une API compatible et un plan gratuit. La capture du chatbot ci-dessus a été faite avec Groq.
+
+1. Mettre une clé Groq dans `OPENAI_API_KEY`.
+2. Créer le fichier `config/application.properties` à la racine du projet, sans le commiter :
+
+```properties
+spring.ai.openai.base-url=https://api.groq.com/openai/v1
+spring.ai.openai.chat.model=openai/gpt-oss-120b
+spring.ai.openai.chat.replay-reasoning-content=false
+```
+
+3. Lancer `ebank-bot` depuis la racine du projet, comme le fait IntelliJ.
+
+Pour revenir à OpenAI, supprimer ce fichier et remettre une clé OpenAI.
 
 ### 2. Démarrer le backend
 
